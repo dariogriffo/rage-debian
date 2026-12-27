@@ -1,0 +1,17 @@
+rage (FULL_VERSION) stable; urgency=low
+
+  ## 0.13.0 (2026-12-01)
+
+  - Native post-quantum recipients (age1pq1...); rage-keygen now
+    generates hybrid ML-KEM-768 + X25519 keys by default (--pq=false
+    for classic X25519 keys).
+  - AGE_PQC_REQUIRED (YES / ALLOW_ONLY_DECRYPT / ALLOW_INSECURE) makes
+    rage and rage-mount require post-quantum recipients; they now warn
+    when an operation would have been rejected under YES
+    (AGE_PQC_WARNINGS=VERBOSE or SILENCE_I_KNOW_ITS_NOT_SAFE).
+  - age1tag1/age1tagpq1 recipients now produce the v2 tagged stanzas:
+    hardware plugins need updating to decrypt files encrypted by 0.13.0.
+  - rage -d -o FILE creates new plaintext files with mode 0600.
+
+  The complete upstream changelog lives at
+  https://github.com/str4d/rage/releases

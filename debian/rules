@@ -1,0 +1,61 @@
+#!/usr/bin/make -f
+# Repackage upstream's own release .deb for the host architecture.
+# Nothing is compiled: binaries, man pages and completions come from
+# rage_<ver>-1_<arch>.deb of the release named in debian/changelog.
+
+include /usr/share/dpkg/architecture.mk
+
+RAGE_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+
+URL := https://github.com/str4d/rage/releases/download/v$(RAGE_VERSION)
+REL := rage-linux
+PKG := debian/rage
+
+# rage-mount (FUSE) is built for amd64 only and mounts through fusermount3
+# or fusermount.
+ifeq ($(DEB_HOST_ARCH),amd64)
+RAGE_DEPENDS := libc6 (>= 2.34), libgcc-s1, fuse3 | fuse
+else
+RAGE_DEPENDS := libc6 (>= 2.34), libgcc-s1
+endif
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	@case "$(DEB_HOST_ARCH)" in \
+		amd64|arm64|armhf) ;; \
+		*) echo "Unsupported architecture $(DEB_HOST_ARCH): rage-debian ships amd64, arm64 and armhf" >&2; exit 1 ;; \
+	esac
+	wget -q "$(URL)/rage_$(RAGE_VERSION)-1_$(DEB_HOST_ARCH).deb" -O $(REL).deb
+	dpkg-deb -x $(REL).deb $(REL)
+	for f in usr/bin/rage usr/bin/rage-keygen usr/share/man/man1/rage.1.gz usr/share/man/man1/rage-keygen.1.gz \
+	         usr/share/bash-completion/completions/rage usr/share/zsh/vendor-completions/_rage \
+	         usr/share/fish/vendor_completions.d/rage.fish usr/share/elvish/lib/rage.elv; do \
+		test -f $(REL)/$$f || { echo "Unexpected package layout: $$f not found" >&2; exit 1; }; \
+	done
+	if [ "$(DEB_HOST_ARCH)" = amd64 ]; then test -f $(REL)/usr/bin/rage-mount; fi
+	rm -rf $(REL)/usr/share/man/man1/man1 $(REL)/usr/share/doc
+
+override_dh_auto_install:
+	install -d -m 755 $(PKG)
+	cp -r $(REL)/usr $(PKG)/
+	chmod 755 $(PKG)/usr/bin/*
+
+override_dh_auto_test:
+
+override_dh_gencontrol:
+	dh_gencontrol -- -Vrage:Depends="$(RAGE_DEPENDS)"
+
+# Upstream's prebuilt binaries are kept as shipped (dh_dwz has no business
+# with them); Depends are written by hand above, as in the Docker path.
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:
+
+override_dh_auto_clean:
+	rm -rf $(REL) $(REL).deb

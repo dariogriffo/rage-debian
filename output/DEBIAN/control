@@ -1,0 +1,24 @@
+Package: rage
+Version: rage_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Section: utils
+Priority: optional
+Homepage: https://github.com/str4d/rage
+Depends: libc6 (>= 2.34), libgcc-s1EXTRA_DEPENDS
+Conflicts: rage-musl
+Description: simple, modern and secure file encryption tool (Rust age)
+ rage is a Rust implementation of age, the file encryption format with
+ small explicit keys, no config options and UNIX-style composability. It
+ encrypts to age keys, SSH keys or a passphrase, reads stdin, writes
+ stdout and armors to PEM with -a; files are interchangeable with the Go
+ age tool. rage-keygen makes post-quantum hybrid (ML-KEM-768 + X25519) key
+ pairs by default, classic X25519 ones with --pq=false.
+ .
+ On amd64, rage-mount mounts an encrypted tar or zip archive read-only
+ through FUSE (fuse3 or fuse). age plugins (age-plugin-yubikey, the
+ plugins in the age package...) are picked up from $PATH.
+ .
+ Upstream's own release build for every suite, with its man pages and
+ bash, zsh, fish and elvish completions. Debian forky and sid ship their
+ own rage build of the same release.
